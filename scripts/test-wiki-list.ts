@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
-import { applyWikiMapping, type WikiCard } from "./sync-wiki-list";
+import {
+  applyWikiMapping,
+  HuijiUpstreamError,
+  syncWikiCharactersFile,
+  type WikiCard,
+} from "./sync-wiki-list";
 import type { Character } from "./types";
 
 function character(
@@ -92,5 +100,34 @@ assert.throws(
     ),
   /invalid Wiki rarity/
 );
+
+// Remote Huiji failure or insufficient card coverage retains existing characters.json without failing.
+{
+  const tempDir = mkdtempSync(path.join(tmpdir(), "r1999-wiki-test-"));
+  const dataFile = path.join(tempDir, "characters.json");
+  const initial = JSON.stringify([character("100101", 1001)], null, 2) + "\n";
+  writeFileSync(dataFile, initial, "utf-8");
+  try {
+    const upstreamOutcome = await syncWikiCharactersFile(dataFile, async () => {
+      throw new HuijiUpstreamError("HTTP 403 Cloudflare challenge");
+    });
+    assert.equal(upstreamOutcome.status, "retained");
+    assert.equal(readFileSync(dataFile, "utf-8"), initial);
+
+    const shortOutcome = await syncWikiCharactersFile(dataFile, async () => cards);
+    assert.equal(shortOutcome.status, "retained");
+    assert.equal(readFileSync(dataFile, "utf-8"), initial);
+
+    await assert.rejects(
+      () =>
+        syncWikiCharactersFile(dataFile, async () => {
+          throw new Error("missing curl_cffi dependency");
+        }),
+      /missing curl_cffi dependency/
+    );
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+}
 
 console.log("Wiki mapping checks passed.");

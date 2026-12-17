@@ -19,7 +19,10 @@ Cloudflare：res1999.huijiwiki.com 對 api.php 與一般瀏覽器 UA 回 403 cha
 需要 curl_cffi：
   python3 -m venv .venv && .venv/bin/pip install curl_cffi
 
-失敗時 stderr 輸出原因並 exit 1（不產生 stdout 輸出）。
+失敗時 stderr 輸出原因並退出：
+  - exit 3：遠端抓取／Cloudflare challenge／頁面結構異常（< 100 張卡），屬可容錯上游失敗
+  - exit 2：缺少 curl_cffi 本機相依
+  - exit 1：未預期本機錯誤
 """
 
 import json
@@ -29,40 +32,60 @@ sys.dont_write_bytecode = True
 
 from huiji_list_parser import parse_cards
 
+
+class UpstreamAcquisitionError(RuntimeError):
+    """Expected remote HTTP, challenge, parse, or coverage failure."""
+
+
 try:
     from curl_cffi import requests as creq
 except ImportError:
     print("缺少 curl_cffi：請執行 .venv/bin/pip install curl_cffi", file=sys.stderr)
-    sys.exit(1)
+    sys.exit(2)
 
 LIST_URL = "https://res1999.huijiwiki.com/index.php?title=%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8"
 IMPERSONATIONS = ["chrome124", "chrome131", "chrome"]
+CHALLENGE_MARKERS = (
+    "Just a moment",
+    "cf-chl-",
+    "Checking your browser",
+    "Attention Required! | Cloudflare",
+)
 
 
-def fetch_html() -> str:
-    last_err: Exception | None = None
+def fetch_cards() -> list[dict[str, object]]:
+    failures: list[str] = []
     for imp in IMPERSONATIONS:
         try:
             resp = creq.get(LIST_URL, impersonate=imp, timeout=30)
-            if resp.status_code == 200 and "Just a moment" not in resp.text[:300]:
-                return resp.text
-            last_err = RuntimeError(f"HTTP {resp.status_code}（Cloudflare challenge）")
         except Exception as exc:  # noqa: BLE001
-            last_err = exc
-    raise RuntimeError(f"所有 impersonation 均失敗：{last_err}")
+            failures.append(f"{imp}: {exc}")
+            continue
+        if resp.status_code != 200:
+            failures.append(f"{imp}: HTTP {resp.status_code}")
+            continue
+        if any(marker in resp.text[:8192] for marker in CHALLENGE_MARKERS):
+            failures.append(f"{imp}: Cloudflare challenge")
+            continue
+        cards = parse_cards(resp.text)
+        if len(cards) < 100:
+            failures.append(f"{imp}: 僅取得 {len(cards)} 張卡")
+            continue
+        return cards
+    raise UpstreamAcquisitionError("所有 impersonation 均失敗：" + "; ".join(failures))
 
 
 def main() -> None:
-    html = fetch_html()
-    cards = parse_cards(html)
-    if len(cards) < 100:
-        print(
-            f"解析異常：僅取得 {len(cards)} 張卡（頁面結構可能變動）",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    cards = fetch_cards()
     print(json.dumps(cards, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except UpstreamAcquisitionError as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(3)
+    except Exception as error:  # noqa: BLE001
+        print(str(error), file=sys.stderr)
+        sys.exit(1)

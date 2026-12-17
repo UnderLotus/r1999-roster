@@ -11,7 +11,8 @@
  *
  * 不在列表中的角色不處理：有 pageUrl 者留在 wiki 線（既有順序排尾），
  * 無 pageUrl 者依 tier2/3 規則，累計並警告。
- * 抓取失敗 → 直接失敗退出，不改寫任何檔案。
+ * 遠端抓取失敗（HTTP 403 / Cloudflare challenge / < 100 張卡）→ 警告並保留既有
+ * characters.json 排序與 pageUrl，不中斷更新流程；本機環境／檔案錯誤仍直接失敗退出。
  *
  * 先決條件：.venv/bin/python + curl_cffi（見 maintenance.md）。
  *
@@ -97,8 +98,133 @@ export function applyWikiMapping(
   return { indexed, pageUrlUpdated, pageUrlKept, rarityUpdated, notInWiki };
 }
 
+export class HuijiUpstreamError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = "HuijiUpstreamError";
+  }
+}
+
+export interface SyncWikiOutcome {
+  status: "updated" | "retained";
+  reason?: string;
+  indexed?: number;
+  pageUrlUpdated?: number;
+  pageUrlKept?: number;
+  rarityUpdated?: number;
+  moved?: number;
+}
+
+function childExitCode(error: unknown): number | undefined {
+  if (typeof error !== "object" || error === null) return undefined;
+  const status = (error as { status?: unknown }).status;
+  return typeof status === "number" ? status : undefined;
+}
+
 function loadJSON<T>(file: string): T {
   return JSON.parse(readFileSync(file, "utf-8")) as T;
+}
+
+async function fetchHuijiCardsDefault(retryDelayMs = 3000): Promise<WikiCard[]> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const raw = execFileSync(PYTHON, [HELPER], {
+        encoding: "utf-8",
+        maxBuffer: 16 * 1024 * 1024,
+      });
+      try {
+        const parsed = JSON.parse(raw) as unknown;
+        if (!Array.isArray(parsed)) {
+          throw new HuijiUpstreamError("灰機回傳格式非陣列");
+        }
+        return parsed as WikiCard[];
+      } catch (parseErr) {
+        if (parseErr instanceof HuijiUpstreamError) throw parseErr;
+        throw new HuijiUpstreamError(
+          `灰機回傳 JSON 解析失敗：${parseErr instanceof Error ? parseErr.message : String(parseErr)}`,
+          { cause: parseErr }
+        );
+      }
+    } catch (err) {
+      // fetch-huiji-list.py reserves exit 3 for remote HTTP/challenge/coverage failures.
+      // Missing dependencies (exit 2) and unhandled Python errors (exit 1) remain fatal.
+      const isUpstream = err instanceof HuijiUpstreamError || childExitCode(err) === 3;
+      if (!isUpstream) throw err;
+      lastError = err;
+      const detail = err instanceof Error ? err.message : String(err);
+      if (attempt === 1) {
+        console.warn(`⚠ 第 ${attempt} 次抓取失敗（${detail}），${retryDelayMs / 1000} 秒後重試...`);
+        await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+      }
+    }
+  }
+  const detail = lastError instanceof Error ? lastError.message : String(lastError);
+  throw new HuijiUpstreamError(detail, { cause: lastError });
+}
+
+export async function syncWikiCharactersFile(
+  dataFile: string,
+  acquireCards: () => Promise<WikiCard[]>
+): Promise<SyncWikiOutcome> {
+  // Validate local characters.json before touching remote so local corruption stays fatal.
+  const characters = loadJSON<Character[]>(dataFile);
+
+  let cards: WikiCard[];
+  try {
+    cards = await acquireCards();
+    if (!Array.isArray(cards) || cards.length < 100) {
+      throw new HuijiUpstreamError(
+        `解析異常：僅取得 ${Array.isArray(cards) ? cards.length : 0} 張卡`
+      );
+    }
+  } catch (err) {
+    if (!(err instanceof HuijiUpstreamError)) throw err;
+    console.warn(
+      `⚠ 灰機列表抓取失敗，保留既有 characters.json 排序與 pageUrl（不中斷更新流程）：${err.message}`
+    );
+    return { status: "retained", reason: err.message };
+  }
+
+  console.log(`  列表共 ${cards.length} 名角色`);
+
+  const { indexed, pageUrlUpdated, pageUrlKept, rarityUpdated, notInWiki } =
+    applyWikiMapping(characters, cards);
+  if (notInWiki.length > 0) {
+    console.warn(
+      `⚠ ${notInWiki.length} 名不在灰機列表中` +
+        `（有 pageUrl 者保留既有順序排於 wiki 線後段）：` +
+        notInWiki.join("、")
+    );
+  }
+
+  const before = new Map(characters.map((c) => [c.id, c.releaseOrder]));
+  const ordered = recalculateReleaseOrder(characters);
+  let moved = 0;
+  for (const c of ordered) {
+    if (before.get(c.id) !== c.releaseOrder) moved++;
+  }
+
+  for (const c of ordered) {
+    delete c._kbId;
+    delete c._wikiIndex;
+  }
+  writeFileSync(dataFile, JSON.stringify(ordered, null, 2) + "\n", "utf-8");
+
+  console.log(`\n=== 摘要 ===`);
+  console.log(`已索引: ${indexed}/${characters.length}`);
+  console.log(`pageUrl 更新: ${pageUrlUpdated}，維持不變: ${pageUrlKept}`);
+  console.log(`rarity 補齊: ${rarityUpdated}`);
+  console.log(`排序變動: ${moved} 名（以灰機即時列表序為準）`);
+
+  return {
+    status: "updated",
+    indexed,
+    pageUrlUpdated,
+    pageUrlKept,
+    rarityUpdated,
+    moved,
+  };
 }
 
 async function main(): Promise<void> {
@@ -117,71 +243,8 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  // 1. 抓取灰機列表（transient Cloudflare 403 時重試一次）
   console.log("→ 抓取灰機角色列表（curl_cffi chrome124 impersonation）...");
-  let cards: WikiCard[] | undefined;
-  let fetchError: string | null = null;
-  for (let attempt = 1; attempt <= 2 && cards === undefined; attempt++) {
-    try {
-      const raw = execFileSync(PYTHON, [HELPER], {
-        encoding: "utf-8",
-        maxBuffer: 16 * 1024 * 1024,
-      });
-      cards = JSON.parse(raw) as WikiCard[];
-      break;
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err);
-      fetchError = detail;
-      if (attempt === 1) {
-        console.warn(`⚠ 第 ${attempt} 次抓取失敗（${detail}），3 秒後重試...`);
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-      }
-    }
-  }
-  if (!cards) {
-    console.error(
-      `✗ 抓取失敗：${fetchError}\n  資料未變更，可直接重跑。`
-    );
-    process.exit(1);
-  }
-  if (cards.length < 100) {
-    console.error(`✗ 解析異常：僅 ${cards.length} 張卡，中止。`);
-    process.exit(1);
-  }
-  console.log(`  列表共 ${cards.length} 名角色`);
-
-  // 2. 對應 characters.json（寫 pageUrl + 標記 _wikiIndex）
-  const characters = loadJSON<Character[]>(DATA_FILE);
-  const { indexed, pageUrlUpdated, pageUrlKept, rarityUpdated, notInWiki } =
-    applyWikiMapping(characters, cards);
-  if (notInWiki.length > 0) {
-    console.warn(
-      `⚠ ${notInWiki.length} 名不在灰機列表中` +
-        `（有 pageUrl 者保留既有順序排於 wiki 線後段）：` +
-        notInWiki.join("、")
-    );
-  }
-
-  // 3. 以 _wikiIndex 重算 releaseOrder
-  const before = new Map(characters.map((c) => [c.id, c.releaseOrder]));
-  const ordered = recalculateReleaseOrder(characters);
-  let moved = 0;
-  for (const c of ordered) {
-    if (before.get(c.id) !== c.releaseOrder) moved++;
-  }
-
-  // 4. 清理臨時欄位 + 寫回
-  for (const c of ordered) {
-    delete c._kbId;
-    delete c._wikiIndex;
-  }
-  writeFileSync(DATA_FILE, JSON.stringify(ordered, null, 2) + "\n", "utf-8");
-
-  console.log(`\n=== 摘要 ===`);
-  console.log(`已索引: ${indexed}/${characters.length}`);
-  console.log(`pageUrl 更新: ${pageUrlUpdated}，維持不變: ${pageUrlKept}`);
-  console.log(`rarity 補齊: ${rarityUpdated}`);
-  console.log(`排序變動: ${moved} 名（以灰機即時列表序為準）`);
+  await syncWikiCharactersFile(DATA_FILE, () => fetchHuijiCardsDefault());
 }
 
 const isEntrypoint =

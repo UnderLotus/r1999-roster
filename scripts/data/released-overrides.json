@@ -7,13 +7,18 @@
     },
     {
       "baseId": 3155,
-      "isReleased": false,
-      "note": "Manual schedule correction: not released yet"
+      "isReleased": true,
+      "note": "GL 4.0 released (Huntsworn Lilya)"
     },
     {
       "baseId": 3156,
       "isReleased": true,
       "note": "Manual schedule correction: released"
+    },
+    {
+      "baseId": 3163,
+      "isReleased": true,
+      "note": "GL 4.0 released (Glyndwr)"
     }
   ],
   "skins": [
@@ -56,6 +61,36 @@
       "variantId": "308005",
       "isReleased": false,
       "note": "CN-only KFC collaboration; not released overseas"
+    },
+    {
+      "variantId": "315503",
+      "isReleased": true,
+      "note": "GL 4.0 released (Huntsworn Lilya)"
+    },
+    {
+      "variantId": "313403",
+      "isReleased": true,
+      "note": "GL 4.0 released (Beryl)"
+    },
+    {
+      "variantId": "311705",
+      "isReleased": true,
+      "note": "GL 4.0 released (Kiperina)"
+    },
+    {
+      "variantId": "304805",
+      "isReleased": true,
+      "note": "GL 4.0 released (Voyager)"
+    },
+    {
+      "variantId": "302507",
+      "isReleased": true,
+      "note": "GL 4.0 released (Regulus)"
+    },
+    {
+      "variantId": "309103",
+      "isReleased": true,
+      "note": "GL 4.0 released (Lorelei)"
     }
   ]
 }
