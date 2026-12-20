@@ -1416,13 +1416,8 @@
     "webp": "229747d667541546b45b6b0cc0778428b2906a3f3dff3bec39c7cb8af27cc8ef"
   },
   "312505": {
-    "webp": "304bd4a7e3e129576de6aea0712c8668896df8095562091331e2505e0c4e190c",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/312505.webp",
-      "sourceSha256": "304bd4a7e3e129576de6aea0712c8668896df8095562091331e2505e0c4e190c",
-      "width": 228,
-      "height": 524
-    }
+    "png": "1cf8cc098c5cbb7a9aa9de975c68bc7b9a3f933a2def027fc20f15d6be98da77",
+    "webp": "71fa04a8d7af836f1515a5030da473c9d06d3db81afa2efd09548118734744af"
   },
   "312601": {
     "png": "9446b31c2e5c98e1404611b091288381946fd68881d2cb28dac03837cfc114a2",
@@ -1513,13 +1508,8 @@
     "webp": "cd96f8a7248dd32b0a4b97d4e941af6b100138ab07b5cecf4f6bf7414ffd564d"
   },
   "313603": {
-    "webp": "61e2c859e4067f78125f6716d0de36158c2851844ccb462718283f346a20464f",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/313603.webp",
-      "sourceSha256": "61e2c859e4067f78125f6716d0de36158c2851844ccb462718283f346a20464f",
-      "width": 228,
-      "height": 524
-    }
+    "png": "7f0ea13e98adad35c3bd66498f98e8c2bd4c50cb5c8672c8d825024410506054",
+    "webp": "c7376e30403e1a137c6419cd2bc337a38aa6ca5390c7bab0ca2e6d666080d522"
   },
   "313701": {
     "png": "2c6a61f693cfd4700413be1667e0665363ec2e8fc50676978ab38bfe0776602f",
@@ -1586,13 +1576,8 @@
     "webp": "025a1ce69800c2474c2e7621a7db8ccde8c14dede0aac0ae098c1e368366a7dd"
   },
   "314203": {
-    "webp": "bd0e2d82b4367ff7b92b2c8491f91bc582e38d313c562bd998d4756f7309e8b0",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/314203.webp",
-      "sourceSha256": "bd0e2d82b4367ff7b92b2c8491f91bc582e38d313c562bd998d4756f7309e8b0",
-      "width": 228,
-      "height": 524
-    }
+    "png": "73ceafb72580d679aeaffa4cfe01283570c27b1e4a27448d4f9e96e34d7800e1",
+    "webp": "53bcf9c88f05d1ff11afe1cddd422d5808747c559a27e1b15823d5d10ecccbbe"
   },
   "314301": {
     "png": "0b7a5ba15f48eeba3939d9281126edcad56db282965acd82bf0f13d0ba0c8a76",
@@ -1703,13 +1688,8 @@
     "webp": "7e8c1561e03d8d79b1659457f683ed19cab29b11e0368bfd603dc2c0abc7fd93"
   },
   "315603": {
-    "webp": "51d32c629d3c331bf9e9c669dac6f8e82ecfe967ee74e10758c069b121cee34f",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/315603.webp",
-      "sourceSha256": "51d32c629d3c331bf9e9c669dac6f8e82ecfe967ee74e10758c069b121cee34f",
-      "width": 228,
-      "height": 524
-    }
+    "png": "bb3ea262dc6e33b4924845f7dc9b19cafba711dc04d7a719c1adad340a19101f",
+    "webp": "85ffeecdda7f5002069b19ad1e906b21f34c1face6e9cc712b3551a5fb788f9c"
   },
   "315701": {
     "png": "76b65e99a8d3d99886832b267c72853f96781f5fc96f771e6afd96abf332f5b5",
@@ -1720,13 +1700,8 @@
     "webp": "dc13c7004da4d3e0c36911993c44214da00b6598c4b14cee8754e65523e67183"
   },
   "315703": {
-    "webp": "57d6f8ae3eaf1c3c5d4e652c3416827122a6fe5d10a6fa5d7e2808bd2816b9c0",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/315703.webp",
-      "sourceSha256": "57d6f8ae3eaf1c3c5d4e652c3416827122a6fe5d10a6fa5d7e2808bd2816b9c0",
-      "width": 228,
-      "height": 524
-    }
+    "png": "3cec14c89e7c744ea5de083aaa30b70e532850da652901f20659d2a28d3f0de3",
+    "webp": "c3afc42144857ff22c6e4d849f877d6e94437e59b915687e4cbd02f84975cda8"
   },
   "315801": {
     "png": "c2b3ef99471a1e74e3da32d4816e7c2d52f7f7d92e039e0766364738bf65bc18",
@@ -1753,40 +1728,20 @@
     "webp": "7f4bab72baa3fbfd6c8cd9d0672729d0ab7a9e088a5d451c0cdb56ac7aa3e91a"
   },
   "316101": {
-    "webp": "4418957378ba589f3a9bbe61e0bfd2a1c8748411008b749a53953afc26f4cb14",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/316101.webp",
-      "sourceSha256": "4418957378ba589f3a9bbe61e0bfd2a1c8748411008b749a53953afc26f4cb14",
-      "width": 228,
-      "height": 524
-    }
+    "png": "dd2946d87612775eac3ea20078a6f096e2ef10f13ed5f9e9e452176780acdfe3",
+    "webp": "224211aace5c41e5ae27f8516b7c1807efa527512f3f9a97cfcc5d429816b1da"
   },
   "316102": {
-    "webp": "7b667daa591b6307ae25c5ea5c3112d0f7dc350f45971f5de2ce423178ac0a92",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/316102.webp",
-      "sourceSha256": "7b667daa591b6307ae25c5ea5c3112d0f7dc350f45971f5de2ce423178ac0a92",
-      "width": 228,
-      "height": 524
-    }
+    "png": "37405c233950e5fb7752edc24eda164ced1b95b9624db3c011535da888c3b42d",
+    "webp": "c2a26f5fce1e28d7ee124e9cebb5d4f59ca58998da73680373c8fef1e9b50693"
   },
   "316201": {
-    "webp": "a280a63c60226329dcafeedf55410dd468b62ac9755e03f9dc75f4c9af719b67",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/316201.webp",
-      "sourceSha256": "a280a63c60226329dcafeedf55410dd468b62ac9755e03f9dc75f4c9af719b67",
-      "width": 228,
-      "height": 524
-    }
+    "png": "e107599206862e6cbbfad446e15efb9e24b2b3c386d7d168a32c03653e5a563e",
+    "webp": "873c9c95ee1898243ac0f5e0a5740aea7edc34e2ae963a039bec6b00409444e0"
   },
   "316202": {
-    "webp": "67f6b9afde090311f4a01c5dea89f980fb8fa26691b888914376bd00f8c9ca77",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/316202.webp",
-      "sourceSha256": "67f6b9afde090311f4a01c5dea89f980fb8fa26691b888914376bd00f8c9ca77",
-      "width": 228,
-      "height": 524
-    }
+    "png": "ceab925c1e23a333e58c1bdf377821021509a433c2bd35e6ed191d82a8e5350b",
+    "webp": "d8c8eda604c1411736602c43a90701091912771f881f8f796f4007a71912f0fc"
   },
   "316301": {
     "png": "4ad739988fab9f39665e6b7c59c21a2b9fb9b7864fc1b52e0cf544a24a8ca748",
@@ -1797,22 +1752,12 @@
     "webp": "ada84832b224d0fd7bb196949a9c8c9a02ddfb21b686dc0f2771e22c960322cc"
   },
   "316701": {
-    "webp": "4dbca8124f448e611dc3d42c7a7e8515527b72896243766c713187056f36894f",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/316701.webp",
-      "sourceSha256": "4dbca8124f448e611dc3d42c7a7e8515527b72896243766c713187056f36894f",
-      "width": 228,
-      "height": 524
-    }
+    "png": "8766cd86fc2c7eeabb4d55f5a7d60c29506eb19c26d6ff16d8c9d0bfc9293177",
+    "webp": "4ea1844018b3501c62a0b44c5a1f9341eb331045db24585f3600882444726135"
   },
   "316702": {
-    "webp": "38e594542e2658eb67c48704cec6d39dab590f80bd7835703aa0b3bcb35d6dce",
-    "uttu": {
-      "sourceUrl": "https://assets.merui.net/headicon_middle/316702.webp",
-      "sourceSha256": "38e594542e2658eb67c48704cec6d39dab590f80bd7835703aa0b3bcb35d6dce",
-      "width": 228,
-      "height": 524
-    }
+    "png": "34bb99b3d2d7743b1f54815bbd6bdb94d1f9a5649a09675a857acc7bde5f3011",
+    "webp": "ea4f528ddbe82656c9fb82125db7d9f3b873ac0828fff1d7715bff07295e2daf"
   },
   "30660001": {
     "png": "6f7808c8c29e6a966a4267e7e73a223c37bc478fcf57d5173d90ce37e6a885ea",

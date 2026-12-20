@@ -48,16 +48,6 @@
       "note": "Migration hold: present in GL but current release status needs schedule verification"
     },
     {
-      "variantId": "30880001",
-      "isReleased": false,
-      "note": "CN 4.0 skin; not released yet"
-    },
-    {
-      "variantId": "30660001",
-      "isReleased": false,
-      "note": "CN 4.0 skin; not released yet"
-    },
-    {
       "variantId": "308005",
       "isReleased": false,
       "note": "CN-only KFC collaboration; not released overseas"
