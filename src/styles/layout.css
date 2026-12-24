@@ -31,7 +31,58 @@
   z-index: 1;
 }
 
-/* ---------- 頁尾：儲存庫連結 banner（約 8:3，紙本印刷風） ---------- */
+.rubbing-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--border-light);
+  background: rgba(168, 137, 78, 0.09);
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.rubbing-guide__icon {
+  color: var(--accent-gold);
+  flex: 0 0 auto;
+}
+
+.rubbing-guide__text {
+  line-height: 1.4;
+}
+
+.rubbing-guide__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid rgba(168, 137, 78, 0.6);
+  border-radius: var(--radius-control);
+  background: var(--surface-main);
+  color: var(--ink-primary);
+  font-weight: 500;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.rubbing-guide__link:hover {
+  border-color: var(--accent-gold);
+  background: rgba(168, 137, 78, 0.16);
+}
+
+.rubbing-guide__link:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- 頁尾：相關工具 + 儲存庫連結 banner ---------- */
 
 .page-footer {
   padding: 18px 18px 22px;
@@ -39,7 +90,71 @@
   border-top: 1px solid var(--border-light);
 
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.related-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.related-tools__label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-secondary);
+}
+
+.related-tools__list {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 8px;
+}
+
+.related-tools__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  text-decoration: none;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.related-tools__item:is(a):hover {
+  border-color: var(--accent-gold);
+  background: var(--surface-main);
+  transform: translateY(-1px);
+}
+
+.related-tools__item:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.related-tools__item--current {
+  border-color: rgba(168, 137, 78, 0.7);
+  background: rgba(168, 137, 78, 0.14);
+  color: var(--ink-primary);
+  cursor: default;
+}
+
+.related-tools__arrow {
+  opacity: 0.6;
 }
 
 .repo-banner {
@@ -105,6 +220,18 @@
   .box-page {
     width: calc(100% - 16px);
     margin-top: 8px;
+  }
+
+  .rubbing-guide {
+    padding: 8px 12px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .related-tools__item {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .repo-banner {

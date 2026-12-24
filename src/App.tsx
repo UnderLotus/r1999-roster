@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Github, Eye, EyeOff, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, Github, RotateCcw, ScanLine } from "lucide-react";
 
 import { AppHeader } from "./components/AppHeader";
 import { CharacterGrid } from "./components/CharacterGrid";
@@ -7,6 +7,7 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { ControlBar } from "./components/ControlBar";
 import { ExportCanvas } from "./components/ExportCanvas";
 import { LangSwitcher } from "./components/LangSwitcher";
+import { RelatedTools } from "./components/RelatedTools";
 import { ShareUrlDialog } from "./components/ShareUrlDialog";
 import { characters } from "./data/characters";
 import { getUiText } from "./i18n/ui";
@@ -16,14 +17,12 @@ import type { LangCode } from "./store/boxStore";
 import { getAllNames } from "./utils/i18n";
 import { decodeShareCode, encodeShareCode } from "./utils/share-code";
 import type { SharePayload } from "./utils/share-code";
+import { RUBBING_URL, SITE_URL } from "./utils/site-links";
 import { STORAGE_ERROR_EVENT, consumeStorageError } from "./utils/storage";
 import "./styles/character-card.css";
 import "./styles/app-header.css";
 import "./styles/control-bar.css";
 import "./styles/export-canvas.css";
-
-/** 主站網址（頁尾顯示與連結） */
-const SITE_URL = "https://underlotus.github.io";
 
 /** 同時支援同步與未來可能的非同步 persist hydration。 */
 function onStoreHydrated(callback: () => void): () => void {
@@ -218,26 +217,44 @@ export default function App() {
     clearShareHash();
   };
 
+  const hasAnyOwned = useMemo(
+    () => Object.values(states).some((s) => s?.owned),
+    [states]
+  );
+
   return (
     <main className="box-page">
       <div className="page-topbar">
         <LangSwitcher value={displayLang} onChange={setDisplayLang} />
-        <button
-          type="button"
-          className="button-future-sight"
-          aria-label={t.futureSightLabel}
-          title={showFutureSight ? t.futureSightOn : t.futureSightOff}
-          onClick={() => {
-            if (showFutureSight) {
-              setShowFutureSight(false);
-            } else {
-              setShowFutureSightConfirm(true);
-            }
-          }}
-        >
-          {showFutureSight ? <Eye size={15} /> : <EyeOff size={15} />}
-          <span>{t.futureSightLabel}</span>
-        </button>
+        <div className="page-topbar__center">
+          <button
+            type="button"
+            className="button-future-sight"
+            aria-label={t.futureSightLabel}
+            title={showFutureSight ? t.futureSightOn : t.futureSightOff}
+            onClick={() => {
+              if (showFutureSight) {
+                setShowFutureSight(false);
+              } else {
+                setShowFutureSightConfirm(true);
+              }
+            }}
+          >
+            {showFutureSight ? <Eye size={15} /> : <EyeOff size={15} />}
+            <span>{t.futureSightLabel}</span>
+          </button>
+          <a
+            className="button-rubbing-link"
+            href={RUBBING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t.rubbingTitle}
+          >
+            <ScanLine size={14} aria-hidden="true" />
+            <span>{t.rubbingShort}</span>
+            <ArrowUpRight size={12} className="button-rubbing-link__arrow" aria-hidden="true" />
+          </a>
+        </div>
         <div className="page-topbar__right">
           <a
             href="https://ko-fi.com/H2Y624M8O8"
@@ -291,6 +308,22 @@ export default function App() {
         exportProgress={exportProgress}
       />
 
+      {!hasAnyOwned && (
+        <div className="rubbing-guide" role="note">
+          <ScanLine size={15} className="rubbing-guide__icon" aria-hidden="true" />
+          <span className="rubbing-guide__text">{t.rubbingHint}</span>
+          <a
+            className="rubbing-guide__link"
+            href={RUBBING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{t.rubbingHintAction}</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
+        </div>
+      )}
+
       <CharacterGrid
         characters={visibleCharacters}
         states={states}
@@ -304,6 +337,7 @@ export default function App() {
       />
 
       <footer className="page-footer">
+        <RelatedTools lang={displayLang} current="roster" />
         <a
           className="repo-banner"
           href={SITE_URL}
